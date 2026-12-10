@@ -3,10 +3,13 @@
 
   // --- CONSTANTS ---
   const STORAGE_KEY = 'expense-visualizer-v1';
+  const LIMIT_KEY = 'expense-limit-v1';
+  const THEME_KEY = 'expense-theme-v1';
   const CATEGORIES = ['Food', 'Transport', 'Fun'];
 
   // --- STATE ---
   let transactions = [];
+  let spendingLimit = null;
 
   // --- PERSISTENCE ---
   function loadTransactions() {
@@ -25,6 +28,41 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
     } catch (e) {
       console.warn('Could not save transactions to localStorage:', e);
+    }
+  }
+
+  function loadLimit() {
+    var raw = localStorage.getItem(LIMIT_KEY);
+    if (raw === null) return null;
+    var parsed = parseFloat(raw);
+    return isFinite(parsed) && parsed > 0 ? parsed : null;
+  }
+
+  function saveLimit(value) {
+    if (!value || value <= 0) {
+      localStorage.removeItem(LIMIT_KEY);
+    } else {
+      try {
+        localStorage.setItem(LIMIT_KEY, String(value));
+      } catch (e) {
+        console.warn('Could not save limit to localStorage:', e);
+      }
+    }
+  }
+
+  function loadTheme() {
+    var stored = localStorage.getItem(THEME_KEY);
+    if (stored === 'dark' || stored === 'light') return stored;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  }
+
+  function saveTheme(theme) {
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (e) {
+      console.warn('Could not save theme to localStorage:', e);
     }
   }
 
@@ -56,12 +94,41 @@
     renderAll();
   }
 
+  function setLimit(value) {
+    var num = parseFloat(value);
+    if (value === '' || value === null || value === undefined) {
+      spendingLimit = null;
+    } else if (isFinite(num) && num > 0) {
+      spendingLimit = num;
+    } else {
+      return; // invalid input, do nothing
+    }
+    saveLimit(spendingLimit);
+    renderAll();
+  }
+
   // --- RENDER ---
 
   function renderBalance() {
     var total = transactions.reduce(function (sum, t) { return sum + t.amount; }, 0);
     var formatted = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(total);
     document.getElementById('balance-amount').textContent = formatted;
+
+    // Compute current-month total for over-limit check
+    var now = new Date();
+    var currentKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var monthTotal = transactions.reduce(function (sum, t) {
+      var d = new Date(t.createdAt);
+      var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      return key === currentKey ? sum + t.amount : sum;
+    }, 0);
+
+    var balanceCard = document.getElementById('balance-section');
+    if (spendingLimit && monthTotal >= spendingLimit) {
+      balanceCard.classList.add('over-limit');
+    } else {
+      balanceCard.classList.remove('over-limit');
+    }
   }
 
   function renderList() {
@@ -159,10 +226,81 @@
     });
   }
 
+  function renderSummary() {
+    var list = document.getElementById('summary-list');
+    var emptyItem = document.getElementById('summary-empty');
+
+    // Remove all existing month rows (keep #summary-empty in the DOM)
+    Array.prototype.slice.call(list.children).forEach(function (child) {
+      if (child.id !== 'summary-empty') {
+        list.removeChild(child);
+      }
+    });
+
+    if (transactions.length === 0) {
+      emptyItem.style.display = '';
+      return;
+    }
+
+    emptyItem.style.display = 'none';
+
+    // Group by YYYY-MM using local timezone
+    var groups = {};
+    transactions.forEach(function (t) {
+      var date = new Date(t.createdAt);
+      var key = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+      if (!groups[key]) {
+        groups[key] = { year: date.getFullYear(), month: date.getMonth(), total: 0 };
+      }
+      groups[key].total += t.amount;
+    });
+
+    // Sort months descending (most recent first)
+    var keys = Object.keys(groups).sort(function (a, b) {
+      return b.localeCompare(a);
+    });
+
+    var now = new Date();
+    var currentKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+
+    var monthFormatter = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long' });
+    var currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+    keys.forEach(function (key) {
+      var entry = groups[key];
+      var li = document.createElement('li');
+      li.className = 'summary-item';
+
+      // Label (left)
+      var label = document.createElement('span');
+      label.className = 'summary-month';
+      var labelDate = new Date(entry.year, entry.month, 1);
+      label.textContent = monthFormatter.format(labelDate);
+
+      // Total (right)
+      var total = document.createElement('span');
+      total.className = 'summary-total';
+      total.textContent = currencyFormatter.format(entry.total);
+
+      li.appendChild(label);
+      li.appendChild(total);
+
+      // Apply over-limit class to current month row if threshold met
+      if (key === currentKey && spendingLimit && entry.total >= spendingLimit) {
+        li.classList.add('over-limit');
+      } else {
+        li.classList.remove('over-limit');
+      }
+
+      list.appendChild(li);
+    });
+  }
+
   function renderAll() {
     renderBalance();
     renderList();
     renderChart();
+    renderSummary();
   }
 
   // --- VALIDATION ---
@@ -180,6 +318,16 @@
     return { valid: true };
   }
 
+  // --- THEME ---
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var btn = document.getElementById('theme-toggle');
+    if (btn) {
+      btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+  }
+
   // --- CHART ---
   var chartInstance = null;
 
@@ -187,6 +335,8 @@
 
   function init() {
     transactions = loadTransactions();
+    spendingLimit = loadLimit();
+    applyTheme(loadTheme());
     renderAll();
 
     var form = document.getElementById('transaction-form');
@@ -218,6 +368,21 @@
       addTransaction(name, +amount, category);
       form.reset();
       document.getElementById('input-name').focus();
+    });
+
+    var limitForm = document.getElementById('limit-form');
+    limitForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var val = document.getElementById('input-limit').value;
+      setLimit(val === '' ? null : val);
+    });
+
+    var themeToggle = document.getElementById('theme-toggle');
+    themeToggle.addEventListener('click', function () {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      var next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      saveTheme(next);
     });
   }
 

@@ -159,6 +159,83 @@ performed client-side using Local Storage.
 
 ---
 
+### Requirement 8: Monthly Summary View
+
+**User Story:** As a user, I want to see a summary of my spending grouped by month,
+so that I can understand how my expenses vary over time.
+
+#### Acceptance Criteria
+
+8.1 THE App SHALL provide a Monthly Summary View that groups Transactions by
+calendar month (year + month) and displays the total amount spent in each month.
+
+8.2 WHEN the user opens the Monthly Summary View, THE App SHALL list each month
+that contains at least one Transaction, showing the month label (e.g. "December
+2026") and its total formatted as a currency value.
+
+8.3 WHEN a Transaction is added or deleted, THE App SHALL update the Monthly
+Summary View to reflect the change.
+
+8.4 WHEN no Transactions exist, THE App SHALL display an appropriate empty-state
+message inside the Monthly Summary View.
+
+8.5 THE App SHALL derive the month of each Transaction from its `createdAt`
+timestamp using the browser's local timezone.
+
+---
+
+### Requirement 9: Spending Limit and Overspend Highlight
+
+**User Story:** As a user, I want to set a monthly spending limit and see a
+visual warning when I exceed it, so that I can stay within my budget.
+
+#### Acceptance Criteria
+
+9.1 THE App SHALL provide an input field that lets the user set a numeric monthly
+spending limit (budget cap).
+
+9.2 WHEN the user saves a spending limit, THE App SHALL persist it in Local
+Storage and retain it across page reloads.
+
+9.3 WHILE a spending limit is set and the current month's total spending equals
+or exceeds that limit, THE App SHALL apply a distinct visual highlight (e.g. a
+warning colour) to the Total Balance display and the current month's row in the
+Monthly Summary View.
+
+9.4 WHILE a spending limit is set and the current month's total spending is
+below that limit, THE App SHALL display the Total Balance and current month
+row without the warning highlight.
+
+9.5 WHEN the user clears or resets the spending limit to zero or empty, THE App
+SHALL remove the warning highlight and SHALL NOT apply threshold logic.
+
+---
+
+### Requirement 10: Dark/Light Mode Toggle
+
+**User Story:** As a user, I want to switch between dark and light colour schemes,
+so that I can use the app comfortably in different lighting conditions.
+
+#### Acceptance Criteria
+
+10.1 THE App SHALL provide a toggle control (button or switch) in the page
+header that switches between light mode and dark mode.
+
+10.2 WHEN the user activates the toggle, THE App SHALL apply the selected colour
+scheme to the entire page immediately without a reload.
+
+10.3 WHEN the user activates the toggle, THE App SHALL persist the chosen colour
+scheme in Local Storage and restore it on the next page load.
+
+10.4 WHEN the App loads and no saved preference exists, THE App SHALL apply the
+colour scheme that matches the user's OS preference via the
+`prefers-color-scheme` media query.
+
+10.5 THE App SHALL define dark-mode overrides for all CSS custom property colour
+tokens so that every UI element adapts when dark mode is active.
+
+---
+
 ### Requirement 7: Responsive and Visual Design
 
 **User Story:** As a mobile user, I want the interface to look and work well on a

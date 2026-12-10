@@ -308,7 +308,113 @@ in the browser:
 
 ---
 
-## Traceability
+---
+
+## New Features — Monthly Summary, Spending Limit, Dark/Light Mode
+
+### Additional HTML elements
+
+| ID | Element | Purpose |
+|---|---|---|
+| `monthly-summary` | `<section>` | Container for the Monthly Summary View |
+| `summary-list` | `<ul>` | Rows of month-label + total pairs |
+| `summary-empty` | `<li>` | Empty-state message for the summary |
+| `limit-form` | `<form>` | Form for setting/clearing the spending limit |
+| `input-limit` | `<input type="number">` | Numeric budget cap field |
+| `theme-toggle` | `<button>` | Dark/light mode toggle in the header |
+
+### Additional CSS custom properties (dark-mode palette)
+
+Added to `:root` for light mode defaults; overridden in `[data-theme="dark"]`:
+
+| Variable | Light value | Dark value |
+|---|---|---|
+| `--color-bg` | `#F7F8FC` | `#1A1A2E` |
+| `--color-surface` | `#FFFFFF` | `#16213E` |
+| `--color-text` | `#2D2D2D` | `#E0E0E0` |
+| `--color-border` | `#E0E0E0` | `#2A2A4A` |
+| `--color-warning` | `#FF9800` | `#FFB74D` |
+
+Theme is applied via a `data-theme` attribute on `<html>`. Toggling sets
+`document.documentElement.setAttribute('data-theme', 'dark'|'light')`.
+
+### Additional localStorage keys
+
+| Key | Type | Purpose |
+|---|---|---|
+| `expense-limit-v1` | `number \| null` | Monthly spending cap |
+| `expense-theme-v1` | `'light' \| 'dark'` | Saved colour-scheme preference |
+
+### Monthly Summary logic — `renderSummary()`
+
+1. Group `transactions[]` by `YYYY-MM` derived from `new Date(createdAt)` in
+   local timezone: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`.
+2. Sort months descending (most recent first).
+3. For each month, build a `<li>` with the formatted month label
+   (`Intl.DateTimeFormat('en-US', { year:'numeric', month:'long' })`) and the
+   currency-formatted total.
+4. If a spending limit is set and the entry is the current calendar month and
+   its total ≥ limit, add a `.over-limit` CSS class to that `<li>`.
+5. If the array is empty, show `#summary-empty` and return.
+6. Add `renderSummary()` to the `renderAll()` call sequence.
+
+### Spending limit logic
+
+**`loadLimit()`** — reads `expense-limit-v1` from localStorage; returns the
+parsed float or `null`.
+
+**`saveLimit(value)`** — writes the value (or removes the key when value is
+falsy) to localStorage.
+
+**`setLimit(value)`** — validates the input is a positive number or empty;
+updates the module-level `spendingLimit` variable; calls `saveLimit`; calls
+`renderAll()` so the balance highlight and summary row update immediately.
+
+**`renderBalance()` update** — after computing the current month's total,
+compare it against `spendingLimit`. If limit is set and total ≥ limit, add
+`.over-limit` class to `#balance-amount`'s parent card; otherwise remove it.
+
+### Dark/Light mode logic
+
+**`loadTheme()`** — reads `expense-theme-v1` from localStorage. If absent,
+reads `window.matchMedia('(prefers-color-scheme: dark)').matches`; returns
+`'dark'` or `'light'`.
+
+**`applyTheme(theme)`** — sets `document.documentElement.setAttribute('data-theme', theme)`
+and updates the toggle button's label/icon (`☀️` for dark mode, `🌙` for light
+mode).
+
+**`saveTheme(theme)`** — writes to localStorage under `expense-theme-v1`.
+
+**Toggle click handler** — reads the current `data-theme` attribute, flips to
+the other value, calls `applyTheme`, calls `saveTheme`.
+
+**`init()` update** — call `loadTheme()` → `applyTheme()` and
+`spendingLimit = loadLimit()` before the first `renderAll()`.
+
+---
+
+## Updated Traceability
+
+| Requirement | Design element |
+|---|---|
+| 8.1 Monthly Summary View | `renderSummary()` groups by `YYYY-MM` |
+| 8.2 Month label + total | `Intl.DateTimeFormat` label + currency total per `<li>` |
+| 8.3 Summary updates on mutation | `renderSummary()` added to `renderAll()` |
+| 8.4 Summary empty state | `#summary-empty` shown when array is empty |
+| 8.5 Local timezone month | `new Date(createdAt).getFullYear() / getMonth()` |
+| 9.1 Spending limit input | `#limit-form` + `#input-limit` in HTML |
+| 9.2 Limit persisted | `saveLimit()` writes `expense-limit-v1` to localStorage |
+| 9.3 Over-limit highlight | `.over-limit` class on balance card and summary row |
+| 9.4 Under-limit — no highlight | `.over-limit` class removed when total < limit |
+| 9.5 Clear limit removes highlight | `setLimit(null)` removes key; `renderAll()` removes class |
+| 10.1 Theme toggle control | `#theme-toggle` button in `<header>` |
+| 10.2 Immediate scheme switch | `applyTheme()` sets `data-theme` on `<html>` |
+| 10.3 Theme persisted | `saveTheme()` writes `expense-theme-v1` to localStorage |
+| 10.4 OS preference default | `prefers-color-scheme` checked in `loadTheme()` |
+| 10.5 Dark-mode colour tokens | `[data-theme="dark"]` overrides all colour variables |
+
+
 
 | Requirement | Design element |
 |---|---|

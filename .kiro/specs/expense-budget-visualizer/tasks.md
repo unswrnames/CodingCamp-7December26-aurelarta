@@ -84,6 +84,66 @@ functional.
   - [ ] 8.7 Verify no horizontal overflow at 320 px viewport width in browser DevTools; fix any overflowing elements
     _Requirements: 7.1_
 
+- [x] 10. Implement Monthly Summary View
+  - [ ] 10.1 Add `<section id="monthly-summary">` to `index.html` with a heading, `<ul id="summary-list">`, and a `<li id="summary-empty">` placeholder; position the section below the pie chart
+    _Requirements: 8.1, 8.2_
+  - [ ] 10.2 Implement `renderSummary()` in `app.js`: group `transactions[]` by `YYYY-MM` using local-timezone `getFullYear()`/`getMonth()`; sort months descending; build one `<li>` per month with an `Intl.DateTimeFormat` label and currency total; show `#summary-empty` when no transactions exist
+    _Requirements: 8.1, 8.2, 8.4, 8.5_
+  - [ ] 10.3 Add `renderSummary()` to the `renderAll()` call sequence so the view updates on every mutation
+    _Requirements: 8.3_
+  - [ ] 10.4 Style `#monthly-summary` in `css/style.css`: card treatment matching the existing surface style; each `<li>` as a flex row with month label left-aligned and total right-aligned; responsive full-width on mobile
+    _Requirements: 8.1, 8.2_
+
+- [x] 11. Implement Spending Limit and Overspend Highlight
+  - [ ] 11.1 Add a `<form id="limit-form">` to `index.html` with `<input id="input-limit" type="number" placeholder="Set monthly limit">` and a save button; place it near the balance card
+    _Requirements: 9.1_
+  - [ ] 11.2 Add `LIMIT_KEY = 'expense-limit-v1'` to the CONSTANTS block; implement `loadLimit()` (reads and parses the key, returns `null` if absent or invalid) and `saveLimit(value)` (writes the value or removes the key when falsy)
+    _Requirements: 9.2_
+  - [ ] 11.3 Implement `setLimit(value)` in `app.js`: validate input is a positive number or empty; update the module-level `spendingLimit` variable; call `saveLimit`; call `renderAll()`
+    _Requirements: 9.1, 9.5_
+  - [ ] 11.4 Attach a `submit` listener to `#limit-form` that reads `#input-limit`, calls `setLimit`, and prevents default
+    _Requirements: 9.1, 9.5_
+  - [ ] 11.5 Update `renderBalance()` to compute the current calendar-month total; add class `.over-limit` to the balance card when `spendingLimit` is set and the total ≥ limit; remove it otherwise
+    _Requirements: 9.3, 9.4_
+  - [ ] 11.6 Update `renderSummary()` to add class `.over-limit` to the current month's `<li>` when the same threshold is met, and remove it otherwise
+    _Requirements: 9.3, 9.4_
+  - [ ] 11.7 Add `spendingLimit = loadLimit()` to `init()` so the saved limit is restored on page load
+    _Requirements: 9.2_
+  - [ ] 11.8 Style `.over-limit` in `css/style.css` using `--color-warning`; apply to both the balance card border/text and the summary list row
+    _Requirements: 9.3, 9.4_
+
+- [x] 12. Implement Dark/Light Mode Toggle
+  - [ ] 12.1 Add `<button id="theme-toggle">` to the `<header>` in `index.html`; default label `🌙 Dark`
+    _Requirements: 10.1_
+  - [ ] 12.2 Add `THEME_KEY = 'expense-theme-v1'` to CONSTANTS; implement `loadTheme()` (reads localStorage, falls back to `prefers-color-scheme` media query) and `saveTheme(theme)` (writes to localStorage)
+    _Requirements: 10.3, 10.4_
+  - [ ] 12.3 Implement `applyTheme(theme)` in `app.js`: set `document.documentElement.setAttribute('data-theme', theme)`; update `#theme-toggle` label to `☀️ Light` when theme is `'dark'` and `🌙 Dark` when theme is `'light'`
+    _Requirements: 10.2_
+  - [ ] 12.4 Attach a `click` listener to `#theme-toggle` that reads the current `data-theme`, flips to the other value, calls `applyTheme`, and calls `saveTheme`
+    _Requirements: 10.2, 10.3_
+  - [ ] 12.5 Add `applyTheme(loadTheme())` to `init()` before the first `renderAll()` so the saved scheme is restored immediately on load
+    _Requirements: 10.3, 10.4_
+  - [ ] 12.6 Add `[data-theme="dark"]` overrides to `css/style.css` for all colour tokens: `--color-bg`, `--color-surface`, `--color-text`, `--color-border`, `--color-warning`, and any hardcoded colours in shadows or borders
+    _Requirements: 10.5_
+
+- [ ] 13. Verify new features end-to-end
+  - [ ] 13.1 Add several transactions across two different calendar months; verify the Monthly Summary View shows both months with correct totals and updates when transactions are added or deleted
+    _Requirements: 8.1, 8.2, 8.3_
+  - [ ] 13.2 Delete all transactions; verify the Monthly Summary empty-state message appears
+    _Requirements: 8.4_
+  - [ ] 13.3 Set a spending limit lower than the current month's total; verify the balance card and current-month summary row both show the warning highlight
+    _Requirements: 9.3_
+  - [ ] 13.4 Raise the limit above the current total; verify the warning highlight is removed from both elements
+    _Requirements: 9.4_
+  - [ ] 13.5 Reload the page; verify the spending limit is restored from localStorage and the highlight state is correct
+    _Requirements: 9.2_
+  - [ ] 13.6 Toggle to dark mode; verify all surfaces, text, and chart elements switch to the dark palette with no unreadable colour combinations
+    _Requirements: 10.1, 10.2, 10.5_
+  - [ ] 13.7 Reload the page; verify the dark-mode preference is remembered
+    _Requirements: 10.3_
+  - [ ] 13.8 Clear localStorage, reload in a system set to dark OS preference; verify dark mode is applied by default without a saved preference
+    _Requirements: 10.4_
+
 - [x] 9. End-to-end manual verification
   - [ ] 9.1 Open `index.html` in Chrome, Firefox, Edge, and Safari; confirm the page loads and is interactive with no console errors
     _Requirements: 6.3, 7.3_
@@ -105,6 +165,8 @@ functional.
 - Tasks 1–7 must be fully complete before beginning task 8 (styling). The app
   should be functionally correct but unstyled at that checkpoint.
 - Task 9 (verification) runs against the finished, styled app.
+- Tasks 10–12 extend the completed MVP; they depend on tasks 1–9 being done.
+- Task 13 verifies all three new features together.
 - No automated test framework is used (NFR-1); all verification is manual in
   the browser.
 
@@ -121,7 +183,11 @@ functional.
     { "id": 5, "tasks": ["6.1", "6.2"] },
     { "id": 6, "tasks": ["7.1", "7.2"] },
     { "id": 7, "tasks": ["8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "8.7"] },
-    { "id": 8, "tasks": ["9.1", "9.2", "9.3", "9.4", "9.5", "9.6", "9.7"] }
+    { "id": 8, "tasks": ["9.1", "9.2", "9.3", "9.4", "9.5", "9.6", "9.7"] },
+    { "id": 9, "tasks": ["10.1", "10.2", "10.3", "10.4"] },
+    { "id": 10, "tasks": ["11.1", "11.2", "11.3", "11.4", "11.5", "11.6", "11.7", "11.8"] },
+    { "id": 11, "tasks": ["12.1", "12.2", "12.3", "12.4", "12.5", "12.6"] },
+    { "id": 12, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] }
   ]
 }
 ```

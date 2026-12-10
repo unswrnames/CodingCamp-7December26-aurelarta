@@ -10,6 +10,7 @@
   --color-surface:   #FFFFFF;
   --color-text:      #2D2D2D;
   --color-error:     #E53935;
+  --color-warning:   #FF9800;
   --radius:          12px;
   --shadow:          0 2px 12px rgba(0, 0, 0, .08);
 }
@@ -44,9 +45,11 @@ body {
   grid-template-areas:
     "header"
     "balance"
+    "limit"
     "form"
     "list"
-    "chart";
+    "chart"
+    "summary";
   /* Cap the content width and centre it */
   max-width: 940px;      /* 900 content + 2×20px padding-equivalent */
   margin-left: auto;
@@ -56,9 +59,11 @@ body {
 /* Map each top-level child to its named grid area */
 body > header          { grid-area: header;  }
 #balance-section       { grid-area: balance; }
+#limit-section         { grid-area: limit;   }
 #form-section          { grid-area: form;    }
 #list-section          { grid-area: list;    }
 #chart-section         { grid-area: chart;   }
+#monthly-summary       { grid-area: summary; }
 
 /* ============================================================
    Header
@@ -334,15 +339,18 @@ body > header h1 {
 @media (min-width: 640px) {
   /* Switch body grid to a 2-column layout.
      header, balance, and form span both columns (full width).
-     list and chart sit side-by-side in their own row.             */
+     list and chart sit side-by-side in their own row.
+     summary spans both columns below.                            */
   body {
     grid-template-columns: 55fr 45fr;
     column-gap: 1.25rem;
     grid-template-areas:
       "header  header"
       "balance balance"
+      "limit   limit"
       "form    form"
-      "list    chart";
+      "list    chart"
+      "summary summary";
   }
 
   /* --- Form fields in a single flex row --- */
@@ -373,8 +381,140 @@ body > header h1 {
 }
 
 /* ============================================================
-   8.7 Overflow guard — no horizontal scroll at 320 px viewport
+   8.8 Monthly Summary Section
    ============================================================ */
+#monthly-summary {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+}
+
+#monthly-summary h2 {
+  margin: 0 0 0.875rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+#summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#summary-empty {
+  padding: 1.25rem 0;
+  text-align: center;
+  color: #AAAAAA;
+  font-size: 0.95rem;
+  list-style: none;
+}
+
+/* Each month row as a flex row */
+.summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #F0F2F7;
+}
+
+.summary-item:last-child {
+  border-bottom: none;
+}
+
+.summary-month {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.summary-total {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* Over-limit highlight */
+.summary-item.over-limit .summary-total {
+  color: var(--color-warning);
+}
+
+.summary-item.over-limit .summary-month {
+  color: var(--color-warning);
+}
+
+/* Over-limit highlight — balance card */
+#balance-section.over-limit {
+  border: 2px solid var(--color-warning);
+}
+
+#balance-section.over-limit #balance-amount {
+  color: var(--color-warning);
+}
+
+/* ============================================================
+   Spending Limit Section
+   ============================================================ */
+#limit-section {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.875rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+#limit-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#input-limit {
+  flex: 1 1 160px;
+  padding: 0.6rem 0.875rem;
+  border: 1.5px solid #D0D5E0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background-color: #FAFBFD;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#input-limit:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+  background-color: #FFFFFF;
+}
+
+#limit-form button[type='submit'] {
+  flex: 0 0 auto;
+  padding: 0.65rem 1.25rem;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+#limit-form button[type='submit']:hover {
+  background-color: #5a52e0;
+}
+
+#limit-form button[type='submit']:active {
+  transform: scale(0.97);
+}
+
+
 img,
 canvas,
 iframe,
@@ -390,4 +530,91 @@ select,
 textarea,
 button {
   max-width: 100%;
+}
+
+/* ============================================================
+   10.5 Dark-mode colour token overrides
+   ============================================================ */
+[data-theme="dark"] {
+  --color-bg:      #1A1A2E;
+  --color-surface: #16213E;
+  --color-text:    #E0E0E0;
+  --color-border:  #2A2A4A;
+  --color-warning: #FFB74D;
+  --shadow:        0 2px 12px rgba(0, 0, 0, .4);
+}
+
+/* Surface backgrounds */
+[data-theme="dark"] #balance-section,
+[data-theme="dark"] #limit-section,
+[data-theme="dark"] #form-section,
+[data-theme="dark"] #list-section,
+[data-theme="dark"] #chart-section,
+[data-theme="dark"] #monthly-summary {
+  background-color: var(--color-surface);
+}
+
+/* Input / select fields */
+[data-theme="dark"] #input-name,
+[data-theme="dark"] #input-amount,
+[data-theme="dark"] #input-category,
+[data-theme="dark"] #input-limit {
+  background-color: #0F3460;
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+[data-theme="dark"] #input-name:focus,
+[data-theme="dark"] #input-amount:focus,
+[data-theme="dark"] #input-category:focus,
+[data-theme="dark"] #input-limit:focus {
+  background-color: #0F3460;
+  border-color: var(--color-primary);
+}
+
+/* Transaction row dividers */
+[data-theme="dark"] .transaction-item {
+  border-bottom-color: var(--color-border);
+}
+
+[data-theme="dark"] .summary-item {
+  border-bottom-color: var(--color-border);
+}
+
+/* Delete button */
+[data-theme="dark"] .delete-btn {
+  border-color: var(--color-border);
+  color: #888;
+}
+
+/* Empty state text */
+[data-theme="dark"] #empty-state,
+[data-theme="dark"] #summary-empty {
+  color: #666;
+}
+
+/* Theme toggle button */
+#theme-toggle {
+  margin-left: auto;
+  padding: 0.4rem 0.9rem;
+  background: none;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 8px;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#theme-toggle:hover {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+/* Make the header a flex row so the toggle sits to the right */
+body > header {
+  display: flex;
+  align-items: center;
 }
