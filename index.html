@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense &amp; Budget Visualizer</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>💰 Expense Tracker</h1>
+  </header>
+
+  <!-- Balance Card -->
+  <section id="balance-section">
+    <p class="balance-label">Total Spent</p>
+    <span id="balance-amount">$0.00</span>
+  </section>
+
+  <!-- Input Form -->
+  <section id="form-section">
+    <h2>Add Transaction</h2>
+    <form id="transaction-form" novalidate>
+      <input id="input-name" type="text" placeholder="Item name" autocomplete="off" />
+      <input id="input-amount" type="number" placeholder="Amount" min="0.01" step="0.01" />
+      <select id="input-category">
+        <option value="">Select category</option>
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Fun">Fun</option>
+      </select>
+      <button type="submit">Add Transaction</button>
+      <p id="form-error"></p>
+    </form>
+  </section>
+
+  <!-- Transaction List -->
+  <section id="list-section">
+    <h2>Transactions</h2>
+    <ul id="transaction-list">
+      <li id="empty-state">No transactions yet.</li>
+    </ul>
+  </section>
+
+  <!-- Chart Section -->
+  <section id="chart-section">
+    <h2>Spending Chart</h2>
+    <canvas id="spending-chart"></canvas>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+/* ============================================================
+   CSS Custom Properties (design tokens)
+   ============================================================ */
+:root {
+  --color-primary:   #6C63FF;
+  --color-food:      #6C63FF;
+  --color-transport: #FF6584;
+  --color-fun:       #43C6AC;
+  --color-bg:        #F7F8FC;
+  --color-surface:   #FFFFFF;
+  --color-text:      #2D2D2D;
+  --color-error:     #E53935;
+  --radius:          12px;
+  --shadow:          0 2px 12px rgba(0, 0, 0, .08);
+}
+
+/* ============================================================
+   8.1 Base reset and mobile-first layout
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0 1rem;          /* horizontal gutter */
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  min-width: 320px;
+  /* Single-column grid: each child spans the one column */
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "balance"
+    "form"
+    "list"
+    "chart";
+  /* Cap the content width and centre it */
+  max-width: 940px;      /* 900 content + 2×20px padding-equivalent */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Map each top-level child to its named grid area */
+body > header          { grid-area: header;  }
+#balance-section       { grid-area: balance; }
+#form-section          { grid-area: form;    }
+#list-section          { grid-area: list;    }
+#chart-section         { grid-area: chart;   }
+
+/* ============================================================
+   Header
+   ============================================================ */
+body > header {
+  padding-top: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+body > header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* ============================================================
+   8.2 Balance Card
+   ============================================================ */
+#balance-section {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.balance-label {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #888;
+}
+
+#balance-amount {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* ============================================================
+   8.3 Input Form
+   ============================================================ */
+#form-section {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+#form-section h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+#transaction-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Shared input / select base */
+#input-name,
+#input-amount,
+#input-category {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.6rem 0.875rem;
+  border: 1.5px solid #D0D5E0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background-color: #FAFBFD;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#input-name:focus,
+#input-amount:focus,
+#input-category:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+  background-color: #FFFFFF;
+}
+
+/* Custom dropdown arrow */
+#input-category {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  padding-right: 2.25rem;
+  cursor: pointer;
+}
+
+/* Submit button */
+#transaction-form button[type='submit'] {
+  padding: 0.65rem 1.5rem;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  align-self: flex-start;
+}
+
+#transaction-form button[type='submit']:hover {
+  background-color: #5a52e0;
+}
+
+#transaction-form button[type='submit']:active {
+  transform: scale(0.97);
+}
+
+/* Validation error — takes no space when empty, appears when JS sets text */
+#form-error {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-error);
+}
+
+/* ============================================================
+   8.4 Transaction List
+   ============================================================ */
+#list-section {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+#list-section h2 {
+  margin: 0 0 0.875rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+#transaction-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Thin webkit scrollbar */
+#transaction-list::-webkit-scrollbar       { width: 6px; }
+#transaction-list::-webkit-scrollbar-track { background: transparent; }
+#transaction-list::-webkit-scrollbar-thumb { background-color: #D0D5E0; border-radius: 3px; }
+
+#empty-state {
+  padding: 1.25rem 0;
+  text-align: center;
+  color: #AAAAAA;
+  font-size: 0.95rem;
+  list-style: none;
+}
+
+/* Each transaction row as a flex row */
+.transaction-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #F0F2F7;
+}
+
+.transaction-item:last-child {
+  border-bottom: none;
+}
+
+/* Colour-coded category badge (circle) */
+.category-badge {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  /* JS also sets inline background-color; these are CSS fallbacks */
+}
+
+.category-badge[data-category='Food']      { background-color: var(--color-food); }
+.category-badge[data-category='Transport'] { background-color: var(--color-transport); }
+.category-badge[data-category='Fun']       { background-color: var(--color-fun); }
+
+/* Transaction text — truncates long names */
+.transaction-info {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Delete button */
+.delete-btn {
+  flex-shrink: 0;
+  padding: 0.2rem 0.5rem;
+  background: none;
+  border: 1.5px solid #E0E3EC;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: #AAAAAA;
+  cursor: pointer;
+  line-height: 1;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+
+.delete-btn:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
+  background-color: rgba(229, 57, 53, 0.06);
+}
+
+/* ============================================================
+   8.5 Chart Section
+   ============================================================ */
+#chart-section {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#chart-section h2 {
+  margin: 0 0 0.875rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  align-self: flex-start;
+  width: 100%;
+}
+
+#spending-chart {
+  display: block;
+  max-width: 320px;
+  width: 100%;
+  height: auto;
+}
+
+.chart-fallback {
+  font-size: 0.9rem;
+  color: #AAAAAA;
+  text-align: center;
+  padding: 1.5rem 0;
+  width: 100%;
+}
+
+/* ============================================================
+   8.6 Responsive breakpoint — 640 px and wider
+   ============================================================ */
+@media (min-width: 640px) {
+  /* Switch body grid to a 2-column layout.
+     header, balance, and form span both columns (full width).
+     list and chart sit side-by-side in their own row.             */
+  body {
+    grid-template-columns: 55fr 45fr;
+    column-gap: 1.25rem;
+    grid-template-areas:
+      "header  header"
+      "balance balance"
+      "form    form"
+      "list    chart";
+  }
+
+  /* --- Form fields in a single flex row --- */
+  #transaction-form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  #input-name     { flex: 2 1 160px; }
+  #input-amount   { flex: 1 1 110px; }
+  #input-category { flex: 1 1 130px; }
+
+  #transaction-form button[type='submit'] {
+    flex: 0 0 auto;
+    align-self: flex-start;
+  }
+
+  /* Error message still spans the full flex row */
+  #form-error {
+    flex: 0 0 100%;
+  }
+
+  /* Chart canvas can be a bit larger in its column */
+  #spending-chart {
+    max-width: 280px;
+  }
+}
+
+/* ============================================================
+   8.7 Overflow guard — no horizontal scroll at 320 px viewport
+   ============================================================ */
+img,
+canvas,
+iframe,
+video,
+embed,
+object {
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
